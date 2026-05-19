@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador de Optativas y Carreras - UAEMex</title>
+    <style>
+        :root {
+            --primary-color: #0d3c1a; /* Verde UAEMex */
+            --secondary-color: #aa822c; /* Oro UAEMex */
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-color: #1a202c;
+            --text-muted: #4a5568;
+            --border-color: #e2e8f0;
+            --accent-bg: #f0fdf4;
+            
+            /* Colores de materias (usados en variables para las tarjetas) */
+            --c-admin: #1E40AF;
+            --c-dibujo: #D97706;
+            --c-bio: #059669;
+            --c-econ: #0D9488;
+            --c-calculo: #6D28D9;
+            --c-ingles: #E11D48;
+            --c-estrategias: #4338CA;
+            --c-filosofia: #92400E;
+            --c-derecho: #9F1239;
+            --c-greco: #CA8A04;
+            --c-quimica: #0891B2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* --- VISTAS GLOBALES --- */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- VISTA 1: CARÁTULA DE BIENVENIDA --- */
+        .welcome-screen {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #115023 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(13, 60, 26, 0.2);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .welcome-screen::before, .welcome-screen::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(170, 130, 44, 0.2) 0%, transparent 70%);
+        }
+
+        .welcome-screen::before {
+            width: 400px; height: 400px;
+            top: -100px; left: -100px;
+        }
+
+        .welcome-screen::after {
+            width: 600px; height: 600px;
+            bottom: -200px; right: -150px;
+        }
+
+        .welcome-institution {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 1rem;
+            color: var(--secondary-color);
+            font-weight: 800;
+            margin-bottom: 20px;
+            z-index: 2;
+        }
+
+        .welcome-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 2;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.4rem;
+            color: #d1d5db;
+            max-width: 800px;
+            margin-bottom: 40px;
+            font-weight: 300;
+            z-index: 2;
+        }
+
+        .welcome-content-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 800px;
+            margin-bottom: 40px;
+            z-index: 2;
+            text-align: left;
+        }
+
+        .welcome-content-box h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .welcome-content-box p {
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .instructions-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instructions-list li {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+        }
+
+        .instructions-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--secondary-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .btn-main {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(170, 130, 44, 0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            z-index: 2;
+        }
+
+        .btn-main:hover {
+            background-color: #967123;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(170, 130, 44, 0.5);
+        }
+
+        /* --- ENCABEZADOS MENORES (Para vistas 2 y 3) --- */
+        .mini-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1a5e30 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 6px 15px rgba(13, 60, 26, 0.1);
+        }
+
+        .mini-header h2 {
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .btn-nav-top {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-nav-top:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* --- VISTA 2: CATÁLOGO DE MATERIAS (FICHAS) --- */
+        .section-intro-title {
+            text-align: center;
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .section-intro-subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .flashcards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+            perspective: 1000px; /* Necesario para el efecto 3D */
+        }
+
+        .flashcard {
+            background-color: transparent;
+            height: 280px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            border-radius: 16px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+        }
+
+        /* Clase que activa el giro */
+        .flashcard.is-flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        /* Diseño del Frente (Nombre en Grande) */
+        .flashcard-front {
+            background-color: white;
+            border-bottom: 8px solid var(--card-color);
+            align-items: center;
+        }
+
+        .card-number {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 35px;
+            height: 35px;
+            background-color: var(--card-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .front-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--card-color);
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.85rem;
+            color: #a0aec0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Diseño del Reverso (Contenido) */
+        .flashcard-back {
+            background-color: white;
+            border: 2px solid var(--card-color);
+            transform: rotateY(180deg);
+            align-items: flex-start;
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+
+        .back-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--card-color);
+            margin-bottom: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            width: 100%;
+        }
+
+        .back-desc {
+            font-size: 0.95rem;
+            color: #4a5568;
+            text-align: justify;
+            line-height: 1.6;
+        }
+
+        /* --- VISTA 3: EXPLORADOR --- */
+        .info-banner {
+            background-color: #ebf8ff;
+            border-left: 5px solid #3182ce;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #2b6cb0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .info-banner-icon { font-size: 1.5rem; }
+
+        .controls-panel {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            margin-bottom: 35px;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-wrapper { position: relative; margin-bottom: 20px; }
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #a0aec0; font-size: 1.2rem; }
+        
+        .search-box {
+            width: 100%; padding: 16px 20px 16px 45px; font-size: 1.05rem;
+            border: 2px solid #e2e8f0; border-radius: 12px; outline: none;
+            transition: all 0.3s ease; background-color: #f8fafc; color: var(--text-color);
+        }
+        .search-box:focus { border-color: var(--primary-color); background-color: #ffffff; box-shadow: 0 0 0 4px rgba(13, 60, 26, 0.1); }
+
+        .filter-section { display: flex; flex-direction: column; gap: 12px; }
+        .filter-label { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .filter-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+        .filter-btn {
+            background-color: #edf2f7; border: 1px solid transparent; padding: 10px 18px;
+            border-radius: 30px; cursor: pointer; font-size: 0.9rem; font-weight: 600;
+            transition: all 0.2s ease; color: #4a5568;
+        }
+        .filter-btn:hover { background-color: #e2e8f0; transform: translateY(-1px); }
+        .filter-btn.active { background-color: var(--primary-color); color: white; box-shadow: 0 4px 10px rgba(13, 60, 26, 0.2); }
+
+        /* Tarjetas de Áreas */
+        .results-container { display: grid; grid-template-columns: 1fr; gap: 40px; margin-bottom: 40px; }
+        
+        .area-card {
+            background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .area-header {
+            background-color: var(--primary-color); padding: 20px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 4px solid var(--secondary-color);
+        }
+        .area-title { font-size: 1.4rem; color: white; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+        .area-number {
+            background-color: var(--secondary-color); color: white; width: 32px; height: 32px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800;
+        }
+
+        .area-content { padding: 30px; display: grid; grid-template-columns: 1fr; gap: 35px; }
+        @media (min-width: 992px) {
+            .area-content { grid-template-columns: 1fr 1fr; }
+            .justification-block { grid-column: 1 / -1; }
+        }
+
+        .section-title {
+            font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 800;
+            color: var(--text-muted); margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+        }
+        .section-title::before { content: ""; display: block; width: 8px; height: 8px; background-color: var(--secondary-color); border-radius: 50%; }
+
+        .careers-list { display: flex; flex-wrap: wrap; gap: 10px; }
+        .career-chip {
+            background-color: #f7fafc; border: 1px solid #e2e8f0; padding: 8px 16px;
+            border-radius: 8px; font-size: 0.95rem; color: #2d3748; font-weight: 500; transition: all 0.2s;
+        }
+        .career-chip.highlighted {
+            background-color: var(--secondary-color); color: white; border-color: var(--secondary-color);
+            font-weight: 700; box-shadow: 0 4px 10px rgba(170, 130, 44, 0.3); transform: scale(1.05);
+        }
+
+        /* Bloque Optativas Resaltado */
+        .electives-box {
+            background: linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%); border: 2px solid #22c55e;
+            border-radius: 12px; padding: 25px 20px; height: 100%; position: relative;
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.15); transform: scale(1.01);
+        }
+        .electives-box::before {
+            content: "⭐ RUTA SUGERIDA"; position: absolute; top: -14px; right: 20px;
+            background-color: var(--secondary-color); color: white; font-size: 0.8rem; font-weight: 800;
+            padding: 6px 14px; border-radius: 20px; box-shadow: 0 4px 8px rgba(170, 130, 44, 0.3); letter-spacing: 1px;
+        }
+        .electives-box .section-title { color: #166534; }
+        .electives-box .section-title::before { background-color: #22c55e; }
+        
+        .elective-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #86efac; }
+        .elective-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .elective-icon { color: #16a34a; font-weight: bold; font-size: 1.3rem; line-height: 1; margin-top: 1px; }
+        .elective-name { font-size: 1.1rem; font-weight: 800; color: #14532d; }
+
+        .justification-block {
+            background-color: #fafbfc; border: 1px solid var(--border-color);
+            border-left: 5px solid var(--secondary-color); padding: 25px; border-radius: 12px;
+        }
+        .justification-item { margin-bottom: 15px; font-size: 1rem; color: #4a5568; line-height: 1.6; }
+        .justification-item:last-child { margin-bottom: 0; }
+        .justification-item strong { color: var(--primary-color); font-weight: 700; font-size: 1.05rem; }
+
+        /* --- VISTA 4: PANTALLA FINAL --- */
+        .final-screen {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1a5e30 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(13, 60, 26, 0.2);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .final-screen::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(170, 130, 44, 0.15) 0%, transparent 60%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .final-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            z-index: 2;
+        }
+
+        .final-text {
+            font-size: 1.25rem;
+            color: #e2e8f0;
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            line-height: 1.7;
+            z-index: 2;
+        }
+
+        .final-text strong {
+            color: var(--secondary-color);
+            font-weight: 800;
+        }
+
+        .success-stamp {
+            color: var(--secondary-color);
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 30px;
+            padding: 20px 40px;
+            border: 3px dashed var(--secondary-color);
+            border-radius: 16px;
+            display: inline-block;
+            background: rgba(170, 130, 44, 0.1);
+            z-index: 2;
+        }
+
+        /* --- ESTADOS Y EXTRAS --- */
+        .empty-state {
+            display: none; text-align: center; padding: 40px 20px; background: #fff5f5;
+            border-radius: 16px; border: 2px dashed #feb2b2; margin-top: 20px;
+        }
+        .empty-state-icon { font-size: 3rem; margin-bottom: 15px; }
+        .empty-state-text { font-size: 1.15rem; color: #c53030; font-weight: 600; margin-bottom: 10px; }
+        .empty-state-subtext { font-size: 1rem; color: #742a2a; max-width: 600px; margin: 0 auto; }
+
+        footer { text-align: center; padding: 30px; color: var(--text-muted); font-size: 0.9rem; }
+        .footer-logo { color: var(--primary-color); font-weight: 800; margin-bottom: 5px; font-size: 1rem; }
+
+        .text-center { text-align: center; margin-top: 30px; }
+        
+        @media (max-width: 768px) {
+            .welcome-title { font-size: 2.2rem; }
+            .area-content { padding: 20px; }
+            .success-stamp { font-size: 1.2rem; padding: 15px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ==========================================
+         VISTA 1: CARÁTULA DE BIENVENIDA
+         ========================================== -->
+    <div id="view-welcome" class="view-section active">
+        <div class="welcome-screen">
+            <div class="welcome-institution">UAEMex | Plantel Dr. Ángel Ma. Garibay Kintana</div>
+            <h1 class="welcome-title">Explorador de Optativas y Carreras</h1>
+            <h2 class="welcome-subtitle">Modelo de Ingeniería Inversa Vocacional: Conoce las materias, descubre tu ruta y prepárate para tu elección profesional.</h2>
+            
+            <div class="welcome-content-box">
+                <h3>💡 ¿Por qué es importante esta elección?</h3>
+                <p>Las asignaturas optativas de quinto semestre no son solo un requisito escolar; son tu primer acercamiento real a las exigencias académicas de la universidad. Elegir correctamente te permite desarrollar habilidades específicas y comprobar tu vocación antes de dar el gran paso hacia la licenciatura.</p>
+                
+                <h3 style="margin-top: 25px;">📌 Instrucciones de navegación:</h3>
+                <ul class="instructions-list">
+                    <li><strong>Paso 1:</strong> Revisa el Catálogo. Conoce de qué trata cada materia optativa disponible.</li>
+                    <li><strong>Paso 2:</strong> Ve al Explorador. Busca la carrera que deseas estudiar en la universidad.</li>
+                    <li><strong>Paso 3:</strong> Identifica tu Ruta. Analiza el bloque de optativas que el Plantel te sugiere cursar para ir mejor preparado.</li>
+                </ul>
+            </div>
+
+            <button id="btn-to-catalog" class="btn-main">Comenzar Exploración ➔</button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         VISTA 2: CATÁLOGO DE MATERIAS (FICHAS)
+         ========================================== -->
+    <div id="view-catalog" class="view-section">
+        
+        <div class="mini-header">
+            <h2>Catálogo General de Materias Optativas</h2>
+            <button id="btn-back-to-welcome" class="btn-nav-top">← Inicio</button>
+        </div>
+
+        <h2 class="section-intro-title">¿De qué trata cada optativa?</h2>
+        <p class="section-intro-subtitle">Da clic sobre cada una de ellas para descubrir los temas que abordarás.</p>
+
+        <div class="flashcards-grid">
+            
+            <!-- Ficha 1 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-admin)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">1</div>
+                        <div class="front-title">ADMINISTRACIÓN</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">ADMINISTRACIÓN</div>
+                        <div class="back-desc">En esta materia explorarás la evolución del pensamiento administrativo y dominarás el proceso fundamental para hacer funcionar cualquier organización: planear, organizar, dirigir y controlar. Aprenderás a gestionar el capital humano, la importancia de la ética y la adaptación de la empresa a su entorno competitivo.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 2 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-dibujo)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">2</div>
+                        <div class="front-title">APLICACIONES PRÁCTICAS DEL DIBUJO</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">APLICACIONES PRÁCTICAS DEL DIBUJO</div>
+                        <div class="back-desc">Desarrollarás habilidades espaciales mediante los fundamentos y técnicas básicas del trazo y la normatividad técnica. Aprenderás a representar el espacio en 2D y 3D (geometría y proyecciones), lo que te preparará para el dibujo especializado (arquitectónico/industrial) y el uso de software de diseño (CAD).</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 3 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-bio)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">3</div>
+                        <div class="front-title">BIOLOGÍA Y SALUD</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">BIOLOGÍA Y SALUD</div>
+                        <div class="back-desc">Brinda una comprensión profunda de las bases biológicas del cuerpo humano (anatomía y fisiología). Analizarás el impacto del metabolismo, nutrición y estilo de vida en el bienestar. Te adentrarás en el desarrollo, genética, prevención de enfermedades, salud pública y epidemiología básica.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 4 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-econ)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">4</div>
+                        <div class="front-title">ECONOMÍA</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">ECONOMÍA</div>
+                        <div class="back-desc">Descubrirás los principios que rigen el mundo (escasez, oferta y demanda). Estudiarás microeconomía (comportamiento de consumidores/empresas), macroeconomía (PIB, inflación) y tendrás un acercamiento crucial al sistema financiero, la economía global y el comercio internacional.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 5 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-calculo)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">5</div>
+                        <div class="front-title">CÁLCULO INTEGRAL</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">CÁLCULO INTEGRAL</div>
+                        <div class="back-desc">Profundizarás en el pensamiento matemático a través de la antiderivada, la integral indefinida y el Teorema Fundamental del Cálculo. Dominarás diversos métodos analíticos de integración para resolver problemas físicos y realizar el cálculo exacto de áreas y volúmenes complejos.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 6 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-ingles)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">6</div>
+                        <div class="front-title">ESTRATEGIAS COMPRENSIÓN LECTORA INGLÉS</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">COMPRENSIÓN LECTORA EN INGLÉS</div>
+                        <div class="back-desc">Perfeccionarás tus habilidades mediante técnicas de exploración rápida (skimming/scanning) para extraer datos de textos en inglés. Analizarás estructuras, deducirás vocabulario por contexto e inferirás información para lograr resúmenes organizados indispensables en la vida universitaria.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 7 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-estrategias)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">7</div>
+                        <div class="front-title">RESOLUCIÓN DE PROBLEMAS Y TOMA DE DECISIONES</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">RESOLUCIÓN DE PROBLEMAS</div>
+                        <div class="back-desc">Desarrollarás pensamiento analítico y creativo. Aprenderás metodologías para delimitar y diagnosticar problemas, generar alternativas de solución usando modelos racionales de decisión y adquirirás herramientas para la evaluación de resultados y gestión de riesgos.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 8 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-filosofia)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">8</div>
+                        <div class="front-title">FILOSOFÍA CONTEMPORÁNEA</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">FILOSOFÍA CONTEMPORÁNEA</div>
+                        <div class="back-desc">Te adentrarás en el pensamiento crítico, la crisis de la modernidad y corrientes como el existencialismo. Entenderás la condición humana, debatiendo cómo el lenguaje construye la sociedad e indagando en los grandes retos éticos frente a la tecnología y la globalización.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 9 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-derecho)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">9</div>
+                        <div class="front-title">PROBLEMÁTICA SOCIAL Y REGULACIÓN JURÍDICA</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">PROBLEMÁTICA SOCIAL Y JURÍDICA</div>
+                        <div class="back-desc">Analizarás el Estado de Derecho, el orden normativo y la justicia. Conocerás las garantías y los Derechos Humanos, discutiendo desafíos contemporáneos (desigualdad, medio ambiente) para entender cómo las leyes fungen como mecanismos de regulación y protección.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 10 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-greco)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">10</div>
+                        <div class="front-title">TALLER DE LENGUA GRECOLATINA</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">TALLER DE LENGUA GRECOLATINA</div>
+                        <div class="back-desc">Un viaje a las raíces lingüísticas de las lenguas romances (griego y latín). Proporciona una sólida base de etimología práctica para comprender la derivación de palabras, permitiendo dominar terminología especializada médica, científica, jurídica y humanista.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha 11 -->
+            <div class="flashcard" onclick="this.classList.toggle('is-flipped')" style="--card-color: var(--c-quimica)">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="card-number">11</div>
+                        <div class="front-title">TÓPICOS DE QUÍMICA I</div>
+                        <div class="click-hint">Gira la tarjeta ↺</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="back-title">TÓPICOS DE QUÍMICA I</div>
+                        <div class="back-desc">Estudiarás la materia y la energía, sus propiedades y estados. Profundizarás en el modelo cuántico de la estructura atómica, la periodicidad, los enlaces químicos de las moléculas, dominando la nomenclatura y el comportamiento real de las reacciones químicas.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- Fin grid fichas -->
+
+        <div class="text-center">
+            <button id="btn-to-explorer" class="btn-main">Siguiente: Busca tu carrera ➔</button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         VISTA 3: EXPLORADOR DE CARRERAS
+         ========================================== -->
+    <div id="view-explorer" class="view-section">
+        
+        <div class="mini-header">
+            <h2>Explorador por Áreas y Carreras</h2>
+            <button id="btn-back-to-catalog" class="btn-nav-top">← Volver al Catálogo</button>
+        </div>
+
+        <div class="info-banner">
+            <div class="info-banner-icon">💡</div>
+            <div>
+                <strong>Aviso importante:</strong> Si tu carrera específica no aparece en el buscador, ¡no te preocupes! Ubica el <strong>Área de Conocimiento</strong> (botones de abajo) que tenga mayor relación con tu carrera de interés y guíate por ese bloque de optativas.
+            </div>
+        </div>
+
+        <div class="controls-panel">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="search-box" placeholder="Busca tu carrera (Ej. Psicología, Arquitectura, Inteligencia Artificial)..." autocomplete="off">
+            </div>
+            
+            <div class="filter-section">
+                <div class="filter-label">Explorar por Área de Conocimiento:</div>
+                <div class="filter-buttons" id="filterContainer">
+                    <button class="filter-btn active" data-filter="todas">Mostrar Todas</button>
+                    <button class="filter-btn" data-filter="salud">Ciencias de la Salud</button>
+                    <button class="filter-btn" data-filter="sociales">Sociales y Humanidades</button>
+                    <button class="filter-btn" data-filter="economico">Económico-Administrativas</button>
+                    <button class="filter-btn" data-filter="ingenieria">Ingeniería y Diseño</button>
+                    <button class="filter-btn" data-filter="tecnologia">Tecnología e IA</button>
+                    <button class="filter-btn" data-filter="quimico">Químico-Biológicas</button>
+                    <button class="filter-btn" data-filter="artes">Artes y Deporte</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+            <div class="empty-state-icon">🧭</div>
+            <div class="empty-state-text">No encontramos la carrera exacta "<span>...</span>" en el listado base.</div>
+            <div class="empty-state-subtext">
+                <strong>¿Qué hacer ahora?</strong> Borra tu búsqueda y usa los botones de arriba para seleccionar el <strong>Área de Conocimiento general</strong> que más se parezca a lo que buscas.
+            </div>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <!-- AREA 1 -->
+            <div class="area-card" data-category="salud">
+                <div class="area-header">
+                    <div class="area-title"><span class="area-number">1</span> Ciencias de la Salud y Cuidado Humano</div>
+                </div>
+                <div class="area-content">
+                    <div class="careers-block">
+                        <div class="section-title">Opciones Educativas Afines</div>
+                        <div class="careers-list">
+                            <span class="career-chip">Médico Cirujano</span>
+                            <span class="career-chip">Enfermería</span>
+                            <span class="career-chip">Odontología</span>
+                            <span class="career-chip">Psicología</span>
+                            <span class="career-chip">Nutrición</span>
+                            <span class="career-chip">Terapia Física</span>
+                            <span class="career-chip">Terapia Ocupacional</span>
+                            <span class="career-chip">Bioingeniería Médica</span>
+                            <span class="career-chip">Gerontología</span>
+                            <span class="career-chip">Medicina Veterinaria y Zootecnia</span>
+                        </div>
+                    </div>
+                    
+                    <div class="electives-box">
+                        <div class="section-title">Paquete de Optativas Sugeridas</div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Biología y Salud</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Tópicos de Química I</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Taller de Lengua Grecolatina</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Estrategias para la Resolución de Problemas y Toma de Decisiones</span>
+                        </div>
+                    </div>
+
+                    <div class="justification-block">
+                        <div class="section-title">Análisis Institucional de Optativas</div>
+                        <div class="justification-item">
+                            <strong>Biología y Química:</strong> Proveen el entendimiento celular, metabólico y orgánico imprescindible para el diagnóstico y tratamiento neurológico, corporal o animal.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Grecolatina:</strong> Es la base indispensable de la terminología clínica, anatómica y farmacológica internacional.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Resolución de Problemas:</strong> Desarrolla el pensamiento clínico inductivo-deductivo necesario para discernir sintomatologías complejas y estructurar diagnósticos precisos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AREA 2 -->
+            <div class="area-card" data-category="sociales">
+                <div class="area-header">
+                    <div class="area-title"><span class="area-number">2</span> Ciencias Sociales, Humanidades y Mediación</div>
+                </div>
+                <div class="area-content">
+                    <div class="careers-block">
+                        <div class="section-title">Opciones Educativas Afines</div>
+                        <div class="careers-list">
+                            <span class="career-chip">Derecho</span>
+                            <span class="career-chip">Derecho Internacional</span>
+                            <span class="career-chip">Ciencias Políticas y Administración Pública</span>
+                            <span class="career-chip">Sociología</span>
+                            <span class="career-chip">Trabajo Social</span>
+                            <span class="career-chip">Educación</span>
+                            <span class="career-chip">Filosofía</span>
+                            <span class="career-chip">Historia</span>
+                            <span class="career-chip">Comunicación</span>
+                            <span class="career-chip">Letras Latinoamericanas</span>
+                            <span class="career-chip">Arqueología</span>
+                            <span class="career-chip">Gestión Sociocultural</span>
+                            <span class="career-chip">Medios Alternos de Solución de Conflictos</span>
+                            <span class="career-chip">Seguridad Ciudadana</span>
+                            <span class="career-chip">Antropología Social</span>
+                        </div>
+                    </div>
+                    
+                    <div class="electives-box">
+                        <div class="section-title">Paquete de Optativas Sugeridas</div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Problemática Social y su Regulación Jurídica</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Filosofía Contemporánea</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Taller de Lengua Grecolatina</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Estrategias para la Comprensión Lectora en Inglés</span>
+                        </div>
+                    </div>
+
+                    <div class="justification-block">
+                        <div class="section-title">Análisis Institucional de Optativas</div>
+                        <div class="justification-item">
+                            <strong>Problemática Social:</strong> Brinda el marco normativo, los derechos humanos y la estructura legal fundamental que rige las interacciones comunitarias.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Filosofía:</strong> Desarrolla el marco ético, el rigor conceptual y la deconstrucción crítica de los fenómenos sociales contemporáneos.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Grecolatina:</strong> Clave absoluta para la argumentación jurídica clásica (raíces romanas) y el análisis filológico de textos literarios o históricos.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Inglés:</strong> Permite consultar de forma directa tratados internacionales, normativas globales y literatura pedagógica de vanguardia.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AREA 3 -->
+            <div class="area-card" data-category="economico">
+                <div class="area-header">
+                    <div class="area-title"><span class="area-number">3</span> Ciencias Económico-Administrativas y Negocios</div>
+                </div>
+                <div class="area-content">
+                    <div class="careers-block">
+                        <div class="section-title">Opciones Educativas Afines</div>
+                        <div class="careers-list">
+                            <span class="career-chip">Administración</span>
+                            <span class="career-chip">Contaduría</span>
+                            <span class="career-chip">Economía</span>
+                            <span class="career-chip">Actuaría</span>
+                            <span class="career-chip">Negocios Internacionales Bilingües</span>
+                            <span class="career-chip">Relaciones Económicas Internacionales</span>
+                            <span class="career-chip">Comercio Internacional</span>
+                            <span class="career-chip">Informática Administrativa</span>
+                            <span class="career-chip">Logística</span>
+                            <span class="career-chip">Turismo</span>
+                            <span class="career-chip">Gastronomía</span>
+                        </div>
+                    </div>
+                    
+                    <div class="electives-box">
+                        <div class="section-title">Paquete de Optativas Sugeridas</div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Administración</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Economía</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Estrategias para la Resolución de Problemas y Toma de Decisiones</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Estrategias para la Comprensión Lectora en Inglés</span>
+                        </div>
+                    </div>
+
+                    <div class="justification-block">
+                        <div class="section-title">Análisis Institucional de Optativas</div>
+                        <div class="justification-item">
+                            <strong>Administración y Economía:</strong> Construyen el lenguaje técnico corporativo, el entendimiento de micro/macro mercados, las finanzas básicas y los esquemas de optimización de recursos.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Toma de Decisiones:</strong> Habilidad gerencial crítica aplicable directamente a la cadena de suministro, planeación comercial estratégica y gestión de riesgos financieros.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Inglés:</strong> Idioma vehicular obligatorio y excluyente para transacciones globales, logística internacional y el sector de hospitalidad y turismo.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AREA 4 -->
+            <div class="area-card" data-category="ingenieria">
+                <div class="area-header">
+                    <div class="area-title"><span class="area-number">4</span> Ingenierías Físico-Constructivas, Diseño y Arquitectura</div>
+                </div>
+                <div class="area-content">
+                    <div class="careers-block">
+                        <div class="section-title">Opciones Educativas Afines</div>
+                        <div class="careers-list">
+                            <span class="career-chip">Arquitectura</span>
+                            <span class="career-chip">Ingeniería Civil</span>
+                            <span class="career-chip">Ingeniería Mecánica</span>
+                            <span class="career-chip">Ingeniería en Mecatrónica</span>
+                            <span class="career-chip">Ingeniería Industrial</span>
+                            <span class="career-chip">Diseño Industrial</span>
+                            <span class="career-chip">Diseño Gráfico</span>
+                            <span class="career-chip">Planeación Territorial</span>
+                            <span class="career-chip">Arte Digital</span>
+                            <span class="career-chip">Administración y Promoción de la Obra Urbana</span>
+                        </div>
+                    </div>
+                    
+                    <div class="electives-box">
+                        <div class="section-title">Paquete de Optativas Sugeridas</div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Aplicaciones Prácticas del Dibujo</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Cálculo Integral</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Estrategias para la Resolución de Problemas y Toma de Decisiones</span>
+                        </div>
+                    </div>
+
+                    <div class="justification-block">
+                        <div class="section-title">Análisis Institucional de Optativas</div>
+                        <div class="justification-item">
+                            <strong>Dibujo:</strong> Es el alfabeto visual indispensable del constructor y diseñador; capacita en proyección espacial bidimensional y tridimensional, lectura analítica de planos y principios de software CAD.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Cálculo Integral:</strong> Herramienta matemática pura para deducir áreas irregulares, volúmenes complejos, momentos de inercia y resistencia de materiales en el diseño estructural o mecánico.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Resolución de Problemas:</strong> Estructura metodologías lógicas para el diseño industrial y la optimización de infraestructuras complejas.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AREA 5 -->
+            <div class="area-card" data-category="tecnologia">
+                <div class="area-header">
+                    <div class="area-title"><span class="area-number">5</span> Tecnología, Inteligencia Artificial y Ciencias de Datos</div>
+                </div>
+                <div class="area-content">
+                    <div class="careers-block">
+                        <div class="section-title">Opciones Educativas Afines</div>
+                        <div class="careers-list">
+                            <span class="career-chip">Matemáticas</span>
+                            <span class="career-chip">Física</span>
+                            <span class="career-chip">Ingeniería en Computación</span>
+                            <span class="career-chip">Ingeniería en Software</span>
+                            <span class="career-chip">Ingeniería en Sistemas Inteligentes</span>
+                            <span class="career-chip">Ingeniería en Sistemas y Comunicaciones</span>
+                            <span class="career-chip">Geoinformática</span>
+                            <span class="career-chip">Ingeniería en Inteligencia Artificial</span>
+                            <span class="career-chip">Gestión de la Información en Redes Sociales</span>
+                            <span class="career-chip">Ciencias de la Información Documental</span>
+                        </div>
+                    </div>
+                    
+                    <div class="electives-box">
+                        <div class="section-title">Paquete de Optativas Sugeridas</div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Cálculo Integral</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Estrategias para la Resolución de Problemas y Toma de Decisiones</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Estrategias para la Comprensión Lectora en Inglés</span>
+                        </div>
+                    </div>
+
+                    <div class="justification-block">
+                        <div class="section-title">Análisis Institucional de Optativas</div>
+                        <div class="justification-item">
+                            <strong>Cálculo:</strong> Sustento matemático y algorítmico básico para el modelado de redes neuronales, machine learning y procesamiento de datos masivos (Big Data).
+                        </div>
+                        <div class="justification-item">
+                            <strong>Resolución de Problemas:</strong> Representa el núcleo analítico de la programación; capacita para fragmentar un macroproblema sistémico en instrucciones lógicas ordenadas y código eficiente.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Inglés:</strong> Idioma instrumental obligado, ya que toda la documentación técnica de librerías, arquitecturas de software y foros globales de desarrollo opera nativamente bajo este idioma.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AREA 6 -->
+            <div class="area-card" data-category="quimico">
+                <div class="area-header">
+                    <div class="area-title"><span class="area-number">6</span> Ciencias Químico-Biológicas y Ambientales</div>
+                </div>
+                <div class="area-content">
+                    <div class="careers-block">
+                        <div class="section-title">Opciones Educativas Afines</div>
+                        <div class="careers-list">
+                            <span class="career-chip">Química</span>
+                            <span class="career-chip">Ingeniería Química</span>
+                            <span class="career-chip">Químico Farmacéutico Biólogo</span>
+                            <span class="career-chip">Química Industrial</span>
+                            <span class="career-chip">Química en Alimentos</span>
+                            <span class="career-chip">Biotecnología</span>
+                            <span class="career-chip">Ciencias Ambientales</span>
+                            <span class="career-chip">Geología Ambiental y Recursos Hídricos</span>
+                            <span class="career-chip">Ingeniería en Plásticos</span>
+                            <span class="career-chip">Ingeniería en Sistemas Energéticos Sustentables</span>
+                            <span class="career-chip">Ciencias Agrícolas</span>
+                        </div>
+                    </div>
+                    
+                    <div class="electives-box">
+                        <div class="section-title">Paquete de Optativas Sugeridas</div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Tópicos de Química I</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Biología y Salud</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Cálculo Integral</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Problemática Social y su Regulación Jurídica</span>
+                        </div>
+                    </div>
+
+                    <div class="justification-block">
+                        <div class="section-title">Análisis Institucional de Optativas</div>
+                        <div class="justification-item">
+                            <strong>Química y Biología:</strong> Pilares científicos insustituibles para asimilar procesos de síntesis farmacéutica, biotecnología alimentaria o el equilibrio de ecosistemas naturales.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Cálculo Integral:</strong> Esencial para realizar balances rigurosos de materia, energía y modelados termodinámicos en reactores industriales o fenómenos geológicos.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Problemática Social:</strong> Proporciona los lineamientos jurídicos e institucionales sobre legislación ambiental, bioética y marcos regulatorios de desarrollo sustentable.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AREA 7 -->
+            <div class="area-card" data-category="artes">
+                <div class="area-header">
+                    <div class="area-title"><span class="area-number">7</span> Artes, Cultura y Disciplinas Deportivas</div>
+                </div>
+                <div class="area-content">
+                    <div class="careers-block">
+                        <div class="section-title">Opciones Educativas Afines</div>
+                        <div class="careers-list">
+                            <span class="career-chip">Artes Plásticas</span>
+                            <span class="career-chip">Artes Teatrales</span>
+                            <span class="career-chip">Danza</span>
+                            <span class="career-chip">Educación Musical</span>
+                            <span class="career-chip">Composición</span>
+                            <span class="career-chip">Instrumentista</span>
+                            <span class="career-chip">Canto</span>
+                            <span class="career-chip">Piano</span>
+                            <span class="career-chip">Educación Física y Deporte</span>
+                        </div>
+                    </div>
+                    
+                    <div class="electives-box">
+                        <div class="section-title">Paquete de Optativas Sugeridas</div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Aplicaciones Prácticas del Dibujo</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Biología y Salud</span>
+                        </div>
+                        <div class="elective-item">
+                            <span class="elective-icon">✓</span>
+                            <span class="elective-name">Estrategias para la Resolución de Problemas y Toma de Decisiones</span>
+                        </div>
+                    </div>
+
+                    <div class="justification-block">
+                        <div class="section-title">Análisis Institucional de Optativas</div>
+                        <div class="justification-item">
+                            <strong>Dibujo:</strong> Fundamento estructural de proporción, composición estética, perspectiva y expresión visual para las ramas plásticas, escénicas y digitales.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Biología y Salud:</strong> Eje sumamente crítico para las disciplinas de la danza y el deporte, confiriendo nociones esenciales de kinesiología, anatomía, nutrición, prevención de lesiones y rendimiento.
+                        </div>
+                        <div class="justification-item">
+                            <strong>Resolución de Problemas:</strong> Permite estructurar de forma lógica y metodológica la gestión de proyectos creativos, montajes escénicos, curatoriales o la planeación de entrenamientos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center" style="margin-bottom: 40px;">
+            <button id="btn-to-final" class="btn-main">Finalizar Exploración ➔</button>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         VISTA 4: PANTALLA FINAL
+         ========================================== -->
+    <div id="view-final" class="view-section">
+        <div class="final-screen">
+            <div class="final-icon">🎓</div>
+            <h1 class="welcome-title" style="font-size: 2.8rem;">¡Es momento de tomar el control de tu futuro!</h1>
+            <p class="final-text">Ahora que has explorado las áreas de conocimiento y revisado qué materias optativas congenian mejor con tu meta universitaria, estás listo para elegir con seguridad tus <strong>dos materias optativas para quinto semestre.</strong></p>
+            <p class="final-text">Mantente atento y espera el formulario oficial de tu grupo para realizar tu inscripción y elección definitiva. Toma una decisión informada; tu preparación comienza hoy.</p>
+            <div class="success-stamp">¡Elige sabiamente y mucho éxito!</div>
+            
+            <div style="margin-top: 40px;">
+                <button id="btn-restart" class="btn-nav-top" style="padding: 12px 25px; font-size: 1.1rem; border: 2px solid white;">← Volver al Inicio</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-logo">UNIVERSIDAD AUTÓNOMA DEL ESTADO DE MÉXICO</div>
+        <p>Departamento de Orientación Educativa | Plantel Dr. Ángel Ma. Garibay Kintana</p>
+        <p style="margin-top: 5px; font-size: 0.8rem; opacity: 0.7;">Herramienta interactiva oficial de uso interno para orientación vocacional.</p>
+    </footer>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        
+        // --- NAVEGACIÓN ENTRE LAS 4 VISTAS ---
+        const viewWelcome = document.getElementById('view-welcome');
+        const viewCatalog = document.getElementById('view-catalog');
+        const viewExplorer = document.getElementById('view-explorer');
+        const viewFinal = document.getElementById('view-final');
+        
+        const btnToCatalog = document.getElementById('btn-to-catalog');
+        const btnToExplorer = document.getElementById('btn-to-explorer');
+        const btnToFinal = document.getElementById('btn-to-final');
+        
+        const btnBackToWelcome = document.getElementById('btn-back-to-welcome');
+        const btnBackToCatalog = document.getElementById('btn-back-to-catalog');
+        const btnRestart = document.getElementById('btn-restart');
+
+        // Funciones de cambio de vista
+        function switchView(hideView, showView) {
+            hideView.classList.remove('active');
+            showView.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        btnToCatalog.addEventListener('click', () => switchView(viewWelcome, viewCatalog));
+        btnToExplorer.addEventListener('click', () => switchView(viewCatalog, viewExplorer));
+        btnToFinal.addEventListener('click', () => switchView(viewExplorer, viewFinal));
+        
+        btnBackToWelcome.addEventListener('click', () => switchView(viewCatalog, viewWelcome));
+        btnBackToCatalog.addEventListener('click', () => {
+            switchView(viewExplorer, viewCatalog);
+            // Resetear buscador
+            document.getElementById('searchInput').value = '';
+            document.querySelector('[data-filter="todas"]').click();
+        });
+        
+        btnRestart.addEventListener('click', () => {
+            switchView(viewFinal, viewWelcome);
+            // Resetear buscador al volver al inicio
+            document.getElementById('searchInput').value = '';
+            document.querySelector('[data-filter="todas"]').click();
+        });
+
+        // --- LÓGICA DE EXPLORADOR ---
+        const searchInput = document.getElementById("searchInput");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const areaCards = document.querySelectorAll(".area-card");
+        const emptyState = document.getElementById("emptyState");
+
+        let currentFilter = "todas";
+        let currentSearchQuery = "";
+
+        function applyFilters() {
+            let visibleCount = 0;
+
+            areaCards.forEach(card => {
+                const cardCategory = card.getAttribute("data-category");
+                const careerChips = card.querySelectorAll(".career-chip");
+                const cardText = card.textContent.toLowerCase(); 
+                
+                let matchesCategory = (currentFilter === "todas" || currentFilter === cardCategory);
+                let matchesSearch = false;
+
+                careerChips.forEach(chip => chip.classList.remove("highlighted"));
+
+                if (currentSearchQuery === "") {
+                    matchesSearch = true; 
+                } else {
+                    careerChips.forEach(chip => {
+                        const chipText = chip.textContent.toLowerCase();
+                        const normalizedChipText = chipText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                        const normalizedSearch = currentSearchQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                        
+                        if (normalizedChipText.includes(normalizedSearch)) {
+                            chip.classList.add("highlighted");
+                            matchesSearch = true;
+                        }
+                    });
+
+                    if (!matchesSearch) {
+                        const normalizedCardText = cardText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                        const normalizedSearch = currentSearchQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                        if(normalizedCardText.includes(normalizedSearch)){
+                            matchesSearch = true;
+                        }
+                    }
+                }
+
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = "block";
+                    visibleCount++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            if (visibleCount === 0) {
+                emptyState.style.display = "block";
+                const errorTerm = currentSearchQuery ? currentSearchQuery : "tu búsqueda";
+                emptyState.querySelector('.empty-state-text span').textContent = errorTerm;
+            } else {
+                emptyState.style.display = "none";
+            }
+        }
+
+        searchInput.addEventListener("input", (e) => {
+            currentSearchQuery = e.target.value.toLowerCase().trim();
+            
+            if (currentSearchQuery !== "" && currentFilter !== "todas") {
+                 filterButtons.forEach(b => b.classList.remove("active"));
+                 document.querySelector('[data-filter="todas"]').classList.add("active");
+                 currentFilter = "todas";
+            }
+            applyFilters();
+        });
+
+        filterButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                filterButtons.forEach(b => b.classList.remove("active"));
+                button.classList.add("active");
+                currentFilter = button.getAttribute("data-filter");
+                
+                if (currentFilter !== "todas") {
+                    searchInput.value = "";
+                    currentSearchQuery = "";
+                }
+                applyFilters();
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
